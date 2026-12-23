@@ -41,7 +41,7 @@ function ProfileVisual() {
       <div className="relative overflow-hidden rounded-3xl border border-line bg-surface p-6 shadow-2xl">
         <div className="relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_30%_20%,#2a2466,transparent_60%),radial-gradient(circle_at_80%_90%,#13306b,transparent_55%),#0b0d16]">
           {profile.profileImage ? (
-            <img src={profile.profileImage} alt={profile.name} className="h-full w-full object-cover" width="480" height="480" loading="eager" />
+            <img src={profile.profileImage} alt={`Photo of ${profile.name}`} className="h-full w-full scale-[1.08] object-cover object-[50%_18%]" width="864" height="1184" loading="eager" />
           ) : (
             <>
               <div aria-hidden="true" className="grid-bg absolute inset-0 opacity-60" />

@@ -13,7 +13,7 @@ export const profile = {
   email: 'faheemuddin0945@gmail.com',
   location: 'Peshawar, Pakistan',
   // Put your photo in /public (e.g. public/profile.jpg) and set: profileImage: '/profile.jpg'
-  profileImage: '',
+  profileImage: '/profile.jpg',
   // Replace public/cv.html with your own PDF (e.g. public/Faheem-ud-Din-CV.pdf) and update this path.
   cvUrl: '/cv.html',
   // Small status badge on the hero card. Set to '' to hide it.
