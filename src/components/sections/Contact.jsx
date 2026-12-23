@@ -26,6 +26,11 @@ const fields = [
   { name: 'subject', label: 'Subject', type: 'text', autoComplete: 'off', placeholder: 'What is this about?', full: true },
 ]
 
+const mailtoHref = (v) =>
+  `mailto:${profile.email}?subject=${encodeURIComponent(v.subject.trim() || 'Hello from your portfolio')}&body=${encodeURIComponent(
+    `${v.message.trim()}\n\n${v.name.trim()}${v.email.trim() ? ` (${v.email.trim()})` : ''}`,
+  )}`
+
 const inputCls = (err) =>
   `w-full rounded-xl border bg-bg/60 px-4 py-3 text-base text-ink placeholder:text-muted/60 transition focus:outline-none focus:ring-2 ${err ? 'border-rose-400/70 focus:ring-rose-400/30' : 'border-line focus:border-accent focus:ring-accent/25'}`
 
@@ -69,8 +74,9 @@ export default function Contact() {
       if (!res.ok || String(data.success) !== 'true') throw new Error(data.message || 'The message could not be sent.')
       setStatus({ state: 'success', msg: "Thanks! Your message has been sent. I'll get back to you soon." })
       setValues(empty)
-    } catch (err) {
-      setStatus({ state: 'error', msg: `${err.message || 'Something went wrong.'} You can also email me directly at ${profile.email}.` })
+    } catch {
+      // Keep what the visitor typed, and offer their own email app with the message filled in.
+      setStatus({ state: 'error', msg: "Sorry, the message couldn't be sent from this form right now. Please send it from your email app instead, your message is already filled in." })
     }
   }
 
@@ -134,6 +140,7 @@ export default function Contact() {
                     : <><Send size={16} aria-hidden="true" /> Send Message</>}
                 </Button>
                 <div id="form-status" role="status" aria-live="polite">
+                  {status.state === 'sending' && <p className="text-sm text-muted">Sending can take up to a minute, please keep this page open.</p>}
                   <AnimatePresence>
                     {(status.state === 'success' || status.state === 'error') && (
                       <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
@@ -141,7 +148,14 @@ export default function Contact() {
                         {status.state === 'success'
                           ? <CheckCircle2 size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
                           : <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />}
-                        <span className="break-words">{status.msg}</span>
+                        <span className="break-words">
+                          {status.msg}
+                          {status.state === 'error' && (
+                            <a href={mailtoHref(values)} className="mt-3 flex w-fit items-center gap-2 rounded-lg bg-white/10 px-3 py-2 font-semibold text-white hover:bg-white/20">
+                              <Mail size={16} aria-hidden="true" /> Email {profile.email}
+                            </a>
+                          )}
+                        </span>
                       </motion.p>
                     )}
                   </AnimatePresence>
