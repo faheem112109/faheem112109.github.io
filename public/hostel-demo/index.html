@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hostel Website + Manager | Live Demo</title>
+<meta name="description" content="Interactive demo of a hostel website and owner dashboard: rooms and beds, students, monthly rent (cash or online), receipts and WhatsApp reminders. Sample data only." />
+<meta name="theme-color" content="#0b2b2c" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root { --teal: #1d6b66; --deep: #0b2b2c; --sun: #ffc857; --bg: #f3f6f5; --card: #fff; --ink: #142120; --muted: #5b6b69; --line: #e1e8e6; --ok: #16a34a; --bad: #dc2626; --wa: #25d366; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; font: 15px/1.5 Poppins, system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+  /* top bar */
+  .top { background: var(--deep); color: #fff; position: sticky; top: 0; z-index: 20; }
+  .top .wrap { display: flex; align-items: center; gap: 12px; min-height: 64px; flex-wrap: wrap; padding-block: 8px; }
+  .logo { font-weight: 800; font-size: 18px; }
+  .logo span { color: var(--sun); }
+  .badge { background: var(--sun); color: var(--deep); font-weight: 800; font-size: 11px; padding: 3px 10px; border-radius: 99px; letter-spacing: .06em; }
+  .switch { margin-left: auto; display: flex; background: rgba(255,255,255,.1); border-radius: 12px; padding: 4px; }
+  .switch button { border: 0; background: none; color: #fff; padding: 9px 14px; border-radius: 9px; font-weight: 600; min-height: 40px; }
+  .switch button[aria-pressed=true] { background: #fff; color: var(--deep); }
+  .note { background: #fff7e0; color: #6b4e00; font-size: 13px; text-align: center; padding: 8px 16px; }
+
+  /* generic */
+  .btn { border: 0; border-radius: 12px; padding: 11px 16px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+  .btn.p { background: var(--teal); color: #fff; } .btn.y { background: var(--sun); color: var(--deep); }
+  .btn.g { background: var(--wa); color: #fff; } .btn.o { background: #fff; color: var(--ink); border: 2px solid var(--line); }
+  .btn.sm { padding: 7px 12px; min-height: 36px; font-size: 13px; border-radius: 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+  h1, h2, h3 { margin: 0; line-height: 1.15; }
+  .muted { color: var(--muted); }
+  .grid { display: grid; gap: 14px; }
+
+  /* public site */
+  .hero { background: linear-gradient(160deg, var(--teal), var(--deep)); color: #fff; }
+  .hero .wrap { display: grid; gap: 28px; padding-block: 40px; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); align-items: center; }
+  .hero h1 { font-size: clamp(32px, 5vw, 50px); }
+  .hero p { opacity: .85; font-size: 17px; margin: 10px 0 22px; }
+  .hero .cta { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero svg { width: 100%; border-radius: 22px; display: block; }
+  .facts { display: flex; gap: 22px; margin-top: 22px; flex-wrap: wrap; }
+  .facts b { display: block; font-size: 26px; color: var(--sun); }
+  .facts span { font-size: 13px; opacity: .8; }
+  section.blk { padding-block: 34px; }
+  section.blk h2 { font-size: 26px; margin-bottom: 16px; }
+  .rooms { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .rtype h3 { font-size: 19px; }
+  .price { color: var(--teal); font-size: 24px; font-weight: 800; margin: 6px 0; }
+  .price small { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 8px; }
+  .pill.ok { background: #dcf7e6; color: #137a3c; } .pill.bad { background: #fde2e2; color: #b42318; } .pill.wait { background: #fff1cc; color: #7a5400; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { background: #fff; border: 1px solid var(--line); padding: 9px 14px; border-radius: 99px; font-weight: 500; }
+  .map { height: 220px; border-radius: 18px; background: repeating-linear-gradient(45deg, #dfe9e6 0 14px, #e8f0ee 14px 28px); display: grid; place-items: center; color: var(--muted); font-weight: 600; border: 1px solid var(--line); text-align: center; padding: 16px; }
+  footer { background: var(--deep); color: rgba(255,255,255,.75); font-size: 13px; padding: 22px 0 90px; }
+
+  /* dashboard */
+  .tabs { display: flex; gap: 6px; padding-top: 18px; }
+  .tabs button { border: 0; background: none; padding: 10px 16px; border-radius: 10px; font-weight: 600; color: var(--muted); min-height: 44px; }
+  .tabs button[aria-selected=true] { background: #fff; color: var(--ink); box-shadow: 0 1px 0 var(--line); }
+  .view { padding-block: 18px 100px; }
+  .head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .head h2 { font-size: 24px; } .head .r { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .stats { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .stat small { color: var(--muted); font-size: 13px; } .stat b { display: block; font-size: clamp(20px, 5.4vw, 28px); white-space: nowrap; }
+  .stat.money b { color: var(--ok); } .stat.due b { color: var(--bad); } .stat.free b { color: #b7791f; }
+  .bar { height: 12px; background: #e8efed; border-radius: 9px; overflow: hidden; margin: 10px 0 6px; } .bar i { display: block; height: 100%; background: var(--ok); border-radius: 9px; }
+  .two { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); margin-top: 14px; }
+  .list { display: grid; gap: 8px; }
+  .item { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; flex-wrap: wrap; }
+  .av { width: 42px; height: 42px; border-radius: 50%; background: #e3efed; color: var(--teal); display: grid; place-items: center; font-weight: 700; flex: none; }
+  .item .info { flex: 1 1 150px; } .item b { display: block; } .item small { color: var(--muted); }
+  .item .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .rgrid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .room h3 { font-size: 17px; } .room .t { font-size: 13px; color: var(--muted); }
+  .beds { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .bed { width: 52px; height: 52px; border-radius: 12px; border: 0; background: var(--teal); color: #fff; font-weight: 700; font-size: 12px; display: grid; place-items: center; line-height: 1.1; }
+  .bed.e { background: #fff; color: #b7791f; border: 2px dashed #e0a92e; }
+  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--muted); margin-bottom: 12px; flex-wrap: wrap; }
+  .search { width: 100%; max-width: 320px; padding: 11px 14px; border: 2px solid var(--line); border-radius: 12px; font-size: 16px; }
+  .empty { text-align: center; color: var(--muted); padding: 30px; }
+
+  /* bottom nav (mobile) */
+  .bnav { display: none; }
+  @media (max-width: 760px) {
+    .hero .wrap { grid-template-columns: 1fr; padding-block: 28px; }
+    .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .two { grid-template-columns: 1fr; }
+    .tabs { display: none; }
+    .bnav { display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--line); z-index: 30; padding-bottom: env(safe-area-inset-bottom); }
+    .bnav button { flex: 1; border: 0; background: none; padding: 10px 4px 12px; font-size: 12px; font-weight: 600; color: var(--muted); display: grid; justify-items: center; gap: 2px; min-height: 58px; }
+    .bnav button svg { width: 22px; height: 22px; }
+    .bnav button[aria-selected=true] { color: var(--teal); }
+    .switch button { padding: 8px 10px; }
+  }
+
+  /* dialog */
+  dialog { border: 0; border-radius: 22px; padding: 0; width: min(440px, calc(100% - 24px)); box-shadow: 0 30px 80px -20px rgba(0,0,0,.5); }
+  dialog::backdrop { background: rgba(8,24,24,.55); }
+  .dlg { padding: 22px; } .dlg h3 { font-size: 20px; margin-bottom: 14px; }
+  .fld { display: grid; gap: 6px; margin-bottom: 12px; } .fld label { font-size: 13px; font-weight: 600; }
+  .fld input, .fld select { padding: 11px 13px; border: 2px solid var(--line); border-radius: 12px; font-size: 16px; background: #fff; }
+  .fld input:focus, .fld select:focus { border-color: var(--teal); outline: none; }
+  .err { color: var(--bad); font-size: 13px; min-height: 18px; }
+  .methods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .methods label { border: 2px solid var(--line); border-radius: 12px; padding: 12px; font-weight: 600; display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  .methods input { accent-color: var(--teal); width: 18px; height: 18px; }
+  .methods label:has(input:checked) { border-color: var(--teal); background: #eef7f5; }
+  .dact { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 8px; }
+  .receipt { border: 2px dashed var(--line); border-radius: 16px; padding: 18px; }
+  .receipt .rh { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 10px; }
+  .receipt dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 14px; } .receipt dt { color: var(--muted); } .receipt dd { margin: 0; font-weight: 600; text-align: right; }
+  .paid { text-align: center; color: var(--ok); font-weight: 800; font-size: 20px; margin-top: 12px; letter-spacing: .08em; }
+  .toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(20px); background: var(--deep); color: #fff; padding: 12px 18px; border-radius: 14px; font-weight: 600; opacity: 0; transition: .25s; z-index: 50; pointer-events: none; max-width: calc(100% - 32px); }
+  .toast.on { opacity: 1; transform: translateX(-50%); }
+  [hidden] { display: none !important; }
+  @media print {
+    body > *:not(#dReceipt) { display: none !important; }
+    dialog#dReceipt { position: static; box-shadow: none; width: 100%; } dialog#dReceipt .dact { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="logo">Sunrise <span>Boys Hostel</span></div>
+    <span class="badge">DEMO</span>
+    <div class="switch" role="group" aria-label="Choose view">
+      <button type="button" id="btnSite" aria-pressed="true">Website</button>
+      <button type="button" id="btnOwner" aria-pressed="false">Owner dashboard</button>
+    </div>
+  </div>
+</header>
+<div class="note">Live demo with sample data. Hostel, names and prices are examples. Changes are saved only in this browser.</div>
+
+<!-- ───────── Public website ───────── -->
+<main id="site">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>A clean, safe home near your university</h1>
+        <p>Sunrise Boys Hostel, University Town, Peshawar. Furnished rooms, 3-time meals, WiFi and 24/7 security.</p>
+        <div class="cta">
+          <a class="btn y" href="#rooms">View rooms</a>
+          <a class="btn g" id="waBook" target="_blank" rel="noopener noreferrer">Book on WhatsApp</a>
+        </div>
+        <div class="facts" id="facts"></div>
+      </div>
+      <svg viewBox="0 0 560 330" role="img" aria-label="Illustration of the hostel building">
+        <rect width="560" height="330" fill="#2a7f78"/><circle cx="470" cy="70" r="38" fill="#ffc857"/>
+        <rect x="110" y="100" width="340" height="230" fill="#f5efe3"/><polygon points="90,105 280,30 470,105" fill="#c2553f"/>
+        <g fill="#6fb3c8"><rect x="145" y="135" width="52" height="42" rx="4"/><rect x="225" y="135" width="52" height="42" rx="4"/><rect x="305" y="135" width="52" height="42" rx="4"/><rect x="385" y="135" width="40" height="42" rx="4"/><rect x="145" y="210" width="52" height="42" rx="4"/><rect x="305" y="210" width="52" height="42" rx="4"/><rect x="385" y="210" width="40" height="42" rx="4"/></g>
+        <rect x="236" y="230" width="42" height="100" fill="#7a4a32"/><rect y="318" width="560" height="12" fill="#1d6b66"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="blk" id="rooms">
+    <div class="wrap">
+      <h2>Rooms &amp; rent</h2>
+      <div class="grid rooms" id="roomTypes"></div>
+    </div>
+  </section>
+
+  <section class="blk" style="padding-top:0">
+    <div class="wrap">
+      <h2>Facilities</h2>
+      <div class="chips">
+        <span class="chip">High-speed WiFi</span><span class="chip">Breakfast, lunch &amp; dinner</span><span class="chip">UPS backup</span>
+        <span class="chip">Study room</span><span class="chip">Laundry</span><span class="chip">Hot water</span><span class="chip">CCTV &amp; guard</span><span class="chip">Parking</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk" style="padding-top:0">
+    <div class="wrap grid two">
+      <div><h2>Location</h2><div class="map">Google Map of the hostel location appears here</div></div>
+      <div class="card">
+        <h2 style="font-size:22px">Visit or book</h2>
+        <p class="muted">Send a message on WhatsApp to ask about a room or book a visit. Rent is paid monthly, online or in cash.</p>
+        <a class="btn g" id="waBook2" target="_blank" rel="noopener noreferrer" style="width:100%">Message on WhatsApp</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ───────── Owner dashboard ───────── -->
+<main id="owner" hidden>
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-label="Dashboard sections" id="tabs"></div>
+
+    <!-- overview -->
+    <section class="view" id="v-overview" role="tabpanel">
+      <div class="head"><h2>Overview</h2><span class="muted" id="monthLbl"></span>
+        <div class="r"><button class="btn o sm" type="button" id="btnReset">Reset demo</button></div></div>
+      <div class="grid stats" id="stats"></div>
+      <div class="card" style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>Rent collected this month</b><span id="collectTxt" class="muted"></span></div>
+        <div class="bar"><i id="collectBar"></i></div>
+        <small class="muted" id="methodTxt"></small>
+      </div>
+      <div class="grid two">
+        <div class="card"><div class="head" style="margin-bottom:10px"><h3>Pending rent</h3><div class="r"><button class="btn o sm" type="button" data-go="rent">See all</button></div></div><div class="list" id="ovPending"></div></div>
+        <div class="card"><h3 style="margin-bottom:10px">Recent payments</h3><div class="list" id="ovRecent"></div></div>
+      </div>
+    </section>
+
+    <!-- rooms -->
+    <section class="view" id="v-rooms" role="tabpanel" hidden>
+      <div class="head"><h2>Rooms &amp; beds</h2></div>
+      <div class="legend"><span>■ Occupied (tap to see student)</span><span style="color:#b7791f">▢ Empty (tap to add student)</span></div>
+      <div class="grid rgrid" id="roomGrid"></div>
+    </section>
+
+    <!-- students -->
+    <section class="view" id="v-students" role="tabpanel" hidden>
+      <div class="head"><h2>Students</h2>
+        <div class="r"><input class="search" id="q" type="search" placeholder="Search name, room or phone" aria-label="Search students" />
+        <button class="btn p" type="button" id="btnAdd">+ Add student</button></div></div>
+      <div class="list" id="stuList"></div>
+    </section>
+
+    <!-- rent -->
+    <section class="view" id="v-rent" role="tabpanel" hidden>
+      <div class="head"><h2>Rent</h2><span class="muted" id="monthLbl2"></span>
+        <div class="r"><select class="search" id="rentFilter" aria-label="Filter rent list" style="max-width:180px"><option value="all">All students</option><option value="due">Pending only</option><option value="paid">Paid only</option></select></div></div>
+      <div class="list" id="rentList"></div>
+    </section>
+  </div>
+
+  <nav class="bnav" role="tablist" aria-label="Dashboard sections" id="bnav"></nav>
+</main>
+
+<footer><div class="wrap">Hostel Website + Manager demo · Built by Faheem ud Din · <a href="/" style="color:var(--sun)">faheem112109.github.io</a></div></footer>
+
+<!-- dialogs -->
+<dialog id="dStudent"><form class="dlg" id="fStudent" novalidate>
+  <h3>Add student</h3>
+  <div class="fld"><label for="sName">Full name</label><input id="sName" autocomplete="off" required /></div>
+  <div class="fld"><label for="sPhone">Phone</label><input id="sPhone" inputmode="tel" placeholder="03xx-xxxxxxx" autocomplete="off" required /></div>
+  <div class="fld"><label for="sHome">Home / guardian phone</label><input id="sHome" inputmode="tel" placeholder="03xx-xxxxxxx" autocomplete="off" /></div>
+  <div class="fld"><label for="sBed">Room &amp; bed</label><select id="sBed" required></select></div>
+  <div class="err" id="sErr" role="alert"></div>
+  <div class="dact"><button class="btn o" type="button" data-close>Cancel</button><button class="btn p" type="submit">Save student</button></div>
+</form></dialog>
+
+<dialog id="dPay"><form class="dlg" id="fPay">
+  <h3 id="payTitle">Mark rent as paid</h3>
+  <p class="muted" id="paySub" style="margin:-6px 0 14px"></p>
+  <div class="methods" role="radiogroup" aria-label="Payment method">
+    <label><input type="radio" name="m" value="Cash" checked /> Cash</label>
+    <label><input type="radio" name="m" value="JazzCash" /> JazzCash</label>
+    <label><input type="radio" name="m" value="Easypaisa" /> Easypaisa</label>
+    <label><input type="radio" name="m" value="Bank transfer" /> Bank</label>
+  </div>
+  <div class="dact"><button class="btn o" type="button" data-close>Cancel</button><button class="btn p" type="submit">Confirm payment</button></div>
+</form></dialog>
+
+<dialog id="dReceipt"><div class="dlg">
+  <div class="receipt" id="rcpt"></div>
+  <div class="dact" style="margin-top:14px">
+    <button class="btn o" type="button" data-close>Close</button>
+    <button class="btn o" type="button" id="btnPrint">Print</button>
+    <a class="btn g" id="waReceipt" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>
+  </div>
+</div></dialog>
+
+<dialog id="dInfo"><div class="dlg" id="infoBody"></div></dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+  // ───────── sample data ─────────
+  const KEY = 'hostel-demo-v1'
+  const HOSTEL = 'Sunrise Boys Hostel'
+  const now = new Date()
+  const MONTH = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+  const MONTH_NAME = now.toLocaleString('en-US', { month: 'long', year: 'numeric' })
+  const TYPES = { Single: 18000, '2-seater': 12000, '3-seater': 9000 }
+
+  function seed() {
+    const rooms = []
+    const add = (no, type) => rooms.push({ id: 'r' + no, no, type, beds: type === 'Single' ? 1 : type === '2-seater' ? 2 : 3, rent: TYPES[type] })
+    ;[1, 2].forEach((n) => add(n, 'Single'))
+    ;[3, 4, 5, 6, 7, 8].forEach((n) => add(n, '2-seater'))
+    ;[9, 10, 11, 12].forEach((n) => add(n, '3-seater'))
+    const names = ['Ali Khan', 'Usman Shah', 'Hamza Ahmad', 'Bilal Iqbal', 'Zain Ali', 'Fahad Khan', 'Saad Afridi', 'Haris Yousaf', 'Talha Noor', 'Junaid Khattak',
+      'Imran Wazir', 'Shoaib Akhtar', 'Asad Mehmood', 'Owais Raza', 'Danish Gul', 'Waleed Khan', 'Noman Shah', 'Arsalan Jan', 'Kashif Ullah', 'Rizwan Ali', 'Adeel Khan']
+    const spots = []
+    rooms.forEach((r) => { for (let b = 0; b < r.beds; b++) spots.push([r.id, b]) })
+    const free = new Set([3, 8, 13, 19, 24]) // a few empty beds
+    const students = []
+    let k = 0
+    spots.forEach(([roomId, bed], i) => {
+      if (free.has(i) || k >= names.length) return
+      students.push({ id: 's' + (k + 1), name: names[k], phone: '03xx-xxxxxxx', home: '', roomId, bed, joined: '2026-09-01' })
+      k++
+    })
+    const methods = ['Cash', 'JazzCash', 'Easypaisa', 'Cash', 'Bank transfer', 'JazzCash']
+    const payments = []
+    students.forEach((s, i) => {
+      if (i % 5 === 2 || i % 7 === 4) return // pending
+      const r = rooms.find((x) => x.id === s.roomId)
+      payments.push({ sid: s.id, month: MONTH, amount: r.rent, method: methods[i % methods.length], date: `${MONTH}-${String(1 + (i % 9)).padStart(2, '0')}`, no: 1001 + i })
+    })
+    return { rooms, students, payments, nextNo: 1100, nextId: 100 }
+  }
+
+  let db
+  try { db = JSON.parse(localStorage.getItem(KEY)) } catch { db = null }
+  if (!db || !db.rooms) db = seed()
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)) } catch { /* storage unavailable */ } }
+
+  // ───────── helpers ─────────
+  const $ = (id) => document.getElementById(id)
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+  const rs = (n) => 'Rs ' + n.toLocaleString('en-PK')
+  const initials = (n) => n.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+  const room = (id) => db.rooms.find((r) => r.id === id)
+  const student = (id) => db.students.find((s) => s.id === id)
+  const paidFor = (sid) => db.payments.find((p) => p.sid === sid && p.month === MONTH)
+  const wa = (text) => 'https://wa.me/?text=' + encodeURIComponent(text)
+  const fmtDate = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+  let tt
+  const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600) }
+  const occupied = (rid, bed) => db.students.find((s) => s.roomId === rid && s.bed === bed)
+
+  // ───────── public website ─────────
+  function renderSite() {
+    const totalBeds = db.rooms.reduce((a, r) => a + r.beds, 0)
+    const freeBeds = totalBeds - db.students.length
+    $('facts').innerHTML = `<div><b>${db.rooms.length}</b><span>Rooms</span></div><div><b>${freeBeds}</b><span>Beds available</span></div><div><b>3x</b><span>Meals daily</span></div>`
+    $('roomTypes').innerHTML = Object.entries(TYPES).map(([type, rent]) => {
+      const rs_ = db.rooms.filter((r) => r.type === type)
+      let free = 0
+      rs_.forEach((r) => { for (let b = 0; b < r.beds; b++) if (!occupied(r.id, b)) free++ })
+      return `<div class="card rtype"><h3>${type} room</h3><div class="price">${rs(rent)} <small>/ ${type === 'Single' ? 'month' : 'bed per month'}</small></div>
+        <span class="pill ${free ? 'ok' : 'bad'}">${free ? free + ' bed' + (free > 1 ? 's' : '') + ' free' : 'Full'}</span>
+        <p class="muted" style="margin:10px 0 0;font-size:14px">Bed, mattress, cupboard, study table. Meals included.</p></div>`
+    }).join('')
+    const msg = `Assalam o Alaikum! I saw ${HOSTEL} online. Is a room available? I would like to visit.`
+    $('waBook').href = $('waBook2').href = wa(msg)
+  }
+
+  // ───────── dashboard: tabs ─────────
+  const TABS = [
+    ['overview', 'Overview', '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>'],
+    ['rooms', 'Rooms', '<path d="M3 18v-6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v6M3 15h18M6 9V6"/>'],
+    ['students', 'Students', '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6"/>'],
+    ['rent', 'Rent', '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/>'],
+  ]
+  let tab = 'overview'
+  $('tabs').innerHTML = TABS.map(([id, label]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="false">${label}</button>`).join('')
+  $('bnav').innerHTML = TABS.map(([id, label, icon]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>${label}</button>`).join('')
+  function go(t) {
+    tab = t
+    document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)))
+    TABS.forEach(([id]) => { $('v-' + id).hidden = id !== t })
+    renderOwner()
+    window.scrollTo({ top: 0 })
+  }
+
+  // ───────── dashboard: views ─────────
+  function rentRow(s, compact) {
+    const r = room(s.roomId), p = paidFor(s.id)
+    const status = p ? `<span class="pill ok">Paid · ${esc(p.method)}</span>` : `<span class="pill bad">Pending</span>`
+    const acts = p
+      ? `<button class="btn o sm" type="button" data-receipt="${s.id}">Receipt</button>`
+      : `<a class="btn g sm" target="_blank" rel="noopener noreferrer" href="${wa(`Assalam o Alaikum ${s.name}, this is a reminder from ${HOSTEL}: your rent of ${rs(r.rent)} for ${MONTH_NAME} (Room ${r.no}) is pending. Please pay in cash at the office or via JazzCash/Easypaisa. Thank you!`)}" data-remind>Remind</a>
+         <button class="btn p sm" type="button" data-pay="${s.id}">Mark paid</button>`
+    return `<div class="item"><div class="av">${esc(initials(s.name))}</div>
+      <div class="info"><b>${esc(s.name)}</b><small>Room ${r.no} · Bed ${s.bed + 1} · ${rs(r.rent)}</small></div>
+      ${compact ? '' : status}<div class="acts">${acts}</div></div>`
+  }
+
+  function renderOwner() {
+    $('monthLbl').textContent = $('monthLbl2').textContent = MONTH_NAME
+    const totalBeds = db.rooms.reduce((a, r) => a + r.beds, 0)
+    const due = db.students.reduce((a, s) => a + room(s.roomId).rent, 0)
+    const pays = db.payments.filter((p) => p.month === MONTH)
+    const got = pays.reduce((a, p) => a + p.amount, 0)
+    const pending = db.students.filter((s) => !paidFor(s.id))
+
+    if (tab === 'overview') {
+      $('stats').innerHTML = `
+        <div class="card stat"><small>Total beds</small><b>${totalBeds}</b></div>
+        <div class="card stat free"><small>Empty beds</small><b>${totalBeds - db.students.length}</b></div>
+        <div class="card stat money"><small>Collected</small><b>${rs(got)}</b></div>
+        <div class="card stat due"><small>Pending</small><b>${rs(due - got)}</b></div>`
+      const pct = due ? Math.round((got / due) * 100) : 0
+      $('collectBar').style.width = pct + '%'
+      $('collectTxt').textContent = `${rs(got)} of ${rs(due)} (${pct}%)`
+      const by = {}
+      pays.forEach((p) => { by[p.method] = (by[p.method] || 0) + p.amount })
+      $('methodTxt').textContent = Object.keys(by).length ? 'By method: ' + Object.entries(by).map(([m, a]) => `${m} ${rs(a)}`).join(' · ') : 'No payments yet this month.'
+      $('ovPending').innerHTML = pending.length ? pending.slice(0, 5).map((s) => rentRow(s, true)).join('') : '<div class="empty">Everyone has paid this month 🎉</div>'
+      const recent = [...pays].sort((a, b) => b.no - a.no).slice(0, 5)
+      $('ovRecent').innerHTML = recent.length ? recent.map((p) => { const s = student(p.sid); return s ? `<div class="item"><div class="av">${esc(initials(s.name))}</div><div class="info"><b>${esc(s.name)}</b><small>${fmtDate(p.date)} · ${esc(p.method)}</small></div><b style="color:var(--ok)">${rs(p.amount)}</b></div>` : '' }).join('') : '<div class="empty">No payments yet.</div>'
+    }
+
+    if (tab === 'rooms') {
+      $('roomGrid').innerHTML = db.rooms.map((r) => {
+        const beds = Array.from({ length: r.beds }, (_, b) => {
+          const s = occupied(r.id, b)
+          return s
+            ? `<button type="button" class="bed" data-who="${s.id}" aria-label="Bed ${b + 1}: ${esc(s.name)}">${esc(initials(s.name))}</button>`
+            : `<button type="button" class="bed e" data-free="${r.id}:${b}" aria-label="Bed ${b + 1}: empty, add student">+<br>Bed ${b + 1}</button>`
+        }).join('')
+        const used = db.students.filter((s) => s.roomId === r.id).length
+        return `<div class="card room"><div style="display:flex;justify-content:space-between;gap:8px"><h3>Room ${r.no}</h3><span class="pill ${used === r.beds ? 'bad' : 'ok'}">${used}/${r.beds}</span></div>
+          <div class="t">${r.type} · ${rs(r.rent)}/bed</div><div class="beds">${beds}</div></div>`
+      }).join('')
+    }
+
+    if (tab === 'students') {
+      const q = $('q').value.trim().toLowerCase()
+      const list = db.students.filter((s) => !q || `${s.name} room ${room(s.roomId).no} ${s.phone}`.toLowerCase().includes(q))
+      $('stuList').innerHTML = list.length ? list.map((s) => {
+        const r = room(s.roomId), p = paidFor(s.id)
+        return `<div class="item"><div class="av">${esc(initials(s.name))}</div>
+          <div class="info"><b>${esc(s.name)}</b><small>Room ${r.no} · Bed ${s.bed + 1} · ${esc(s.phone)}</small></div>
+          <span class="pill ${p ? 'ok' : 'bad'}">${p ? 'Rent paid' : 'Rent pending'}</span>
+          <div class="acts"><button class="btn o sm" type="button" data-who="${s.id}">Details</button></div></div>`
+      }).join('') : '<div class="empty">No students found.</div>'
+    }
+
+    if (tab === 'rent') {
+      const f = $('rentFilter').value
+      const list = db.students.filter((s) => f === 'all' || (f === 'due' ? !paidFor(s.id) : !!paidFor(s.id)))
+        .sort((a, b) => !!paidFor(a.id) - !!paidFor(b.id))
+      $('rentList').innerHTML = list.length ? list.map((s) => rentRow(s)).join('') : '<div class="empty">Nothing here.</div>'
+    }
+  }
+
+  // ───────── dialogs & actions ─────────
+  const open = (id) => $(id).showModal()
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('button, a')
+    if (!t) return
+    if (t.matches('[data-close]')) return t.closest('dialog').close()
+    if (t.dataset.tab) return go(t.dataset.tab)
+    if (t.dataset.go) return go(t.dataset.go)
+    if (t.dataset.pay) return openPay(t.dataset.pay)
+    if (t.dataset.receipt) return openReceipt(paidFor(t.dataset.receipt))
+    if (t.dataset.who) return openInfo(t.dataset.who)
+    if (t.dataset.free) return openAdd(t.dataset.free)
+    if (t.hasAttribute('data-remind')) toast('Opening WhatsApp with the reminder message…')
+  })
+
+  // add student
+  function openAdd(pre) {
+    const opts = []
+    db.rooms.forEach((r) => { for (let b = 0; b < r.beds; b++) if (!occupied(r.id, b)) opts.push(`<option value="${r.id}:${b}">Room ${r.no} · Bed ${b + 1} (${r.type}, ${rs(r.rent)})</option>`) })
+    if (!opts.length) return toast('No empty beds left.')
+    $('sBed').innerHTML = opts.join('')
+    if (pre) $('sBed').value = pre
+    $('fStudent').reset(); if (pre) $('sBed').value = pre
+    $('sErr').textContent = ''
+    open('dStudent'); $('sName').focus()
+  }
+  $('btnAdd').onclick = () => openAdd()
+  $('fStudent').addEventListener('submit', (e) => {
+    e.preventDefault()
+    const name = $('sName').value.trim(), phone = $('sPhone').value.trim()
+    if (name.length < 3) return ($('sErr').textContent = 'Please enter the full name.')
+    if (!/^[0-9+\-\s]{10,15}$/.test(phone)) return ($('sErr').textContent = 'Please enter a valid phone number.')
+    const [roomId, bed] = $('sBed').value.split(':')
+    db.students.push({ id: 's' + db.nextId++, name, phone, home: $('sHome').value.trim(), roomId, bed: +bed, joined: today() })
+    save(); $('dStudent').close(); renderSite(); renderOwner()
+    toast(`${name} added to Room ${room(roomId).no}`)
+  })
+
+  // pay
+  let paySid = null
+  function openPay(sid) {
+    paySid = sid
+    const s = student(sid), r = room(s.roomId)
+    $('paySub').textContent = `${s.name} · Room ${r.no} · ${rs(r.rent)} for ${MONTH_NAME}`
+    $('fPay').reset(); open('dPay')
+  }
+  $('fPay').addEventListener('submit', (e) => {
+    e.preventDefault()
+    const s = student(paySid), r = room(s.roomId)
+    const p = { sid: s.id, month: MONTH, amount: r.rent, method: new FormData(e.target).get('m'), date: today(), no: db.nextNo++ }
+    db.payments.push(p); save(); $('dPay').close(); renderOwner()
+    openReceipt(p)
+  })
+
+  // receipt
+  function openReceipt(p) {
+    if (!p) return
+    const s = student(p.sid), r = room(s.roomId)
+    $('rcpt').innerHTML = `<div class="rh"><div><b>${HOSTEL}</b><br><small class="muted">University Town, Peshawar</small></div><div style="text-align:right"><b>Receipt #${p.no}</b><br><small class="muted">${fmtDate(p.date)}</small></div></div>
+      <dl><dt>Student</dt><dd>${esc(s.name)}</dd><dt>Room / bed</dt><dd>Room ${r.no} · Bed ${s.bed + 1}</dd><dt>Rent for</dt><dd>${MONTH_NAME}</dd><dt>Paid by</dt><dd>${esc(p.method)}</dd><dt>Amount</dt><dd style="font-size:18px">${rs(p.amount)}</dd></dl>
+      <div class="paid">✓ PAID</div>`
+    $('waReceipt').href = wa(`${HOSTEL}\nReceipt #${p.no} (${fmtDate(p.date)})\nStudent: ${s.name}\nRoom ${r.no}, Bed ${s.bed + 1}\nRent for ${MONTH_NAME}: ${rs(p.amount)}\nPaid by: ${p.method}\nStatus: PAID ✓\nThank you!`)
+    open('dReceipt')
+  }
+  $('btnPrint').onclick = () => window.print()
+
+  // student info
+  function openInfo(sid) {
+    const s = student(sid), r = room(s.roomId), p = paidFor(sid)
+    $('infoBody').innerHTML = `<h3>${esc(s.name)}</h3>
+      <div class="receipt"><dl><dt>Room / bed</dt><dd>Room ${r.no} · Bed ${s.bed + 1}</dd><dt>Type</dt><dd>${r.type}</dd><dt>Monthly rent</dt><dd>${rs(r.rent)}</dd>
+      <dt>Phone</dt><dd>${esc(s.phone)}</dd><dt>Home phone</dt><dd>${esc(s.home || '—')}</dd><dt>Joined</dt><dd>${fmtDate(s.joined)}</dd>
+      <dt>${MONTH_NAME}</dt><dd style="color:${p ? 'var(--ok)' : 'var(--bad)'}">${p ? 'Paid · ' + esc(p.method) : 'Pending'}</dd></dl></div>
+      <div class="dact" style="margin-top:14px"><button class="btn o" type="button" id="btnLeave">Student left</button>
+      ${p ? `<button class="btn o" type="button" data-receipt="${s.id}">Receipt</button>` : `<button class="btn p" type="button" data-pay="${s.id}">Mark paid</button>`}
+      <button class="btn o" type="button" data-close>Close</button></div>`
+    open('dInfo')
+    $('btnLeave').onclick = () => {
+      db.students = db.students.filter((x) => x.id !== sid); save(); $('dInfo').close(); renderSite(); renderOwner()
+      toast(`${s.name} removed. Room ${r.no} bed ${s.bed + 1} is now free.`)
+    }
+  }
+  // opening one dialog from another: close the first
+  ;['dPay', 'dReceipt'].forEach((d) => $(d).addEventListener('beforetoggle', () => $('dInfo').open && $('dInfo').close()))
+  document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close() }))
+
+  $('q').addEventListener('input', renderOwner)
+  $('rentFilter').addEventListener('change', renderOwner)
+  $('btnReset').onclick = () => { db = seed(); save(); renderSite(); renderOwner(); toast('Demo data reset.') }
+
+  // ───────── switch website / owner ─────────
+  function show(view) {
+    const owner = view === 'owner'
+    $('site').hidden = owner; $('owner').hidden = !owner
+    $('btnSite').setAttribute('aria-pressed', String(!owner)); $('btnOwner').setAttribute('aria-pressed', String(owner))
+    const h = owner ? '#dashboard' : '#website'
+    if (location.hash !== h) history.replaceState(null, '', h)
+    if (owner) go(tab)
+    window.scrollTo({ top: 0 })
+  }
+  $('btnSite').onclick = () => show('website')
+  $('btnOwner').onclick = () => show('owner')
+
+  renderSite()
+  show(location.hash === '#dashboard' ? 'owner' : 'website')
+  addEventListener('hashchange', () => show(location.hash === '#dashboard' ? 'owner' : 'website'))
+}
+</script>
+</body>
+</html>
