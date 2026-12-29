@@ -34,6 +34,7 @@
   .btn { border: 0; border-radius: 12px; padding: 11px 16px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
   .btn.p { background: var(--teal); color: #fff; } .btn.y { background: var(--sun); color: var(--deep); }
   .btn.g { background: var(--wa); color: #fff; } .btn.o { background: #fff; color: var(--ink); border: 2px solid var(--line); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
   .btn.sm { padding: 7px 12px; min-height: 36px; font-size: 13px; border-radius: 10px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
   h1, h2, h3 { margin: 0; line-height: 1.15; }
@@ -120,6 +121,23 @@
   .receipt .rh { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 10px; }
   .receipt dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 14px; } .receipt dt { color: var(--muted); } .receipt dd { margin: 0; font-weight: 600; text-align: right; }
   .paid { text-align: center; color: var(--ok); font-weight: 800; font-size: 20px; margin-top: 12px; letter-spacing: .08em; }
+  /* plan & billing */
+  .banner { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; font-weight: 500; }
+  .banner b { font-weight: 700; } .banner .btn { margin-left: auto; }
+  .banner.trial { background: #e6f4f1; border: 1px solid #b9ddd6; color: #0f4c48; }
+  .banner.due { background: #fdecec; border: 1px solid #f5b5b5; color: #8a1c1c; }
+  .banner.review { background: #fff4d6; border: 1px solid #f0d48a; color: #6b4e00; }
+  .big { font-size: 34px; font-weight: 800; line-height: 1.1; margin: 6px 0 2px; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .steps li { display: flex; gap: 12px; align-items: flex-start; }
+  .steps li > span { width: 30px; height: 30px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; }
+  .steps b { display: block; } .steps small { color: var(--muted); }
+  .ptabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .ptabs button { border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 9px 14px; font-weight: 600; min-height: 44px; }
+  .ptabs button[aria-pressed=true] { border-color: var(--teal); background: #eef7f5; color: var(--teal); }
+  .acct { background: #f6f9f8; border: 1px dashed #b9cdc9; border-radius: 14px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .acct div { flex: 1 1 180px; } .acct small { color: var(--muted); display: block; } .acct b { font-size: 18px; overflow-wrap: anywhere; }
+  .demo-tools { border: 2px dashed #e0a92e; background: #fffaf0; border-radius: 16px; padding: 14px 16px; margin-top: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; }
   .toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(20px); background: var(--deep); color: #fff; padding: 12px 18px; border-radius: 14px; font-weight: 600; opacity: 0; transition: .25s; z-index: 50; pointer-events: none; max-width: calc(100% - 32px); }
   .toast.on { opacity: 1; transform: translateX(-50%); }
   [hidden] { display: none !important; }
@@ -204,6 +222,7 @@
     <section class="view" id="v-overview" role="tabpanel">
       <div class="head"><h2>Overview</h2><span class="muted" id="monthLbl"></span>
         <div class="r"><button class="btn o sm" type="button" id="btnReset">Reset demo</button></div></div>
+      <div id="planBanner"></div>
       <div class="grid stats" id="stats"></div>
       <div class="card" style="margin-top:14px">
         <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>Rent collected this month</b><span id="collectTxt" class="muted"></span></div>
@@ -236,6 +255,39 @@
       <div class="head"><h2>Rent</h2><span class="muted" id="monthLbl2"></span>
         <div class="r"><select class="search" id="rentFilter" aria-label="Filter rent list" style="max-width:180px"><option value="all">All students</option><option value="due">Pending only</option><option value="paid">Paid only</option></select></div></div>
       <div class="list" id="rentList"></div>
+    </section>
+
+    <!-- plan & billing: how the hostel owner pays for this system -->
+    <section class="view" id="v-plan" role="tabpanel" hidden>
+      <div class="head"><h2>Plan &amp; billing</h2></div>
+      <div class="grid two">
+        <div class="card" id="planStatus"></div>
+        <div class="card">
+          <h3 style="margin-bottom:14px">How it works</h3>
+          <ol class="steps">
+            <li><span>1</span><div><b>First month free</b><small>Use everything for 30 days. No payment, no card needed.</small></div></li>
+            <li><span>2</span><div><b>Then a monthly fee</b><small id="stepFee"></small></div></li>
+            <li><span>3</span><div><b>Bill on WhatsApp</b><small>When the free month ends, and then every month, you get a bill. Pay within 5 days.</small></div></li>
+            <li><span>4</span><div><b>Pay and send proof</b><small>Pay by JazzCash, Easypaisa, Raast or bank, then tap "I have paid" and add the transaction ID.</small></div></li>
+            <li><span>5</span><div><b>Get a receipt</b><small>Your payment is confirmed and a receipt appears below.</small></div></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="head" style="margin-bottom:4px"><h3 id="payToTitle">Pay to</h3>
+          <div class="r"><button class="btn p" type="button" id="btnIPaid">I have paid</button></div></div>
+        <div class="ptabs" id="ptabs" role="group" aria-label="Payment method"></div>
+        <div class="acct" id="acct"></div>
+        <small class="muted" style="display:block;margin-top:10px">Account title and numbers are sample details for this demo.</small>
+      </div>
+
+      <div class="card" style="margin-top:14px"><h3 style="margin-bottom:10px">Billing history</h3><div class="list" id="bills"></div></div>
+
+      <div class="demo-tools"><b>Demo controls:</b>
+        <button class="btn o sm" type="button" id="btnEndTrial">End the free month now</button>
+        <button class="btn o sm" type="button" id="btnBackTrial">Back to free month</button>
+      </div>
     </section>
   </div>
 
@@ -278,6 +330,21 @@
 
 <dialog id="dInfo"><div class="dlg" id="infoBody"></div></dialog>
 
+<dialog id="dSub"><form class="dlg" id="fSub" novalidate>
+  <h3>I have paid</h3>
+  <p class="muted" id="subInfo" style="margin:-6px 0 14px"></p>
+  <div class="methods" role="radiogroup" aria-label="How did you pay?">
+    <label><input type="radio" name="pm" value="JazzCash" checked /> JazzCash</label>
+    <label><input type="radio" name="pm" value="Easypaisa" /> Easypaisa</label>
+    <label><input type="radio" name="pm" value="Raast" /> Raast</label>
+    <label><input type="radio" name="pm" value="Bank transfer" /> Bank</label>
+  </div>
+  <div class="fld"><label for="tid">Transaction ID (TID)</label><input id="tid" autocomplete="off" placeholder="From your payment SMS" /></div>
+  <div class="fld"><label for="shot">Payment screenshot (optional)</label><input id="shot" type="file" accept="image/*" /></div>
+  <div class="err" id="subErr" role="alert"></div>
+  <div class="dact"><button class="btn o" type="button" data-close>Cancel</button><button class="btn p" type="submit">Send for confirmation</button></div>
+</form></dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -289,6 +356,26 @@
   const MONTH = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
   const MONTH_NAME = now.toLocaleString('en-US', { month: 'long', year: 'numeric' })
   const TYPES = { Single: 18000, '2-seater': 12000, '3-seater': 9000 }
+
+  // ───────── your billing details (what the hostel owner pays you) ─────────
+  // fee: your monthly fee in rupees, e.g. 2500. Leave 0 to show "as agreed".
+  const BILLING = {
+    fee: 0,
+    trialDays: 30,
+    dueDays: 5,
+    payTo: 'Faheem ud Din',
+    accounts: {
+      JazzCash: { label: 'JazzCash number', value: '03xx-xxxxxxx' },
+      Easypaisa: { label: 'Easypaisa number', value: '03xx-xxxxxxx' },
+      Raast: { label: 'Raast ID (mobile number)', value: '03xx-xxxxxxx' },
+      Bank: { label: 'Bank account (IBAN)', value: 'PKxx XXXX xxxx xxxx xxxx xxxx' },
+    },
+  }
+  const feeText = () => (BILLING.fee ? 'Rs ' + BILLING.fee.toLocaleString('en-PK') + ' / month' : 'Monthly fee as agreed')
+  const dstr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const addDays = (s, n) => { const [y, m, d] = s.split('-').map(Number); return dstr(new Date(y, m - 1, d + n)) }
+  const daysBetween = (a, b) => { const p = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d) }; return Math.round((p(b) - p(a)) / 864e5) }
+  const freshPlan = () => ({ start: addDays(dstr(new Date()), -20), bills: [], nextBill: 501 })
 
   function seed() {
     const rooms = []
@@ -315,12 +402,13 @@
       const r = rooms.find((x) => x.id === s.roomId)
       payments.push({ sid: s.id, month: MONTH, amount: r.rent, method: methods[i % methods.length], date: `${MONTH}-${String(1 + (i % 9)).padStart(2, '0')}`, no: 1001 + i })
     })
-    return { rooms, students, payments, nextNo: 1100, nextId: 100 }
+    return { rooms, students, payments, nextNo: 1100, nextId: 100, plan: freshPlan() }
   }
 
   let db
   try { db = JSON.parse(localStorage.getItem(KEY)) } catch { db = null }
   if (!db || !db.rooms) db = seed()
+  if (!db.plan) db.plan = freshPlan() // older saved demos had no plan yet
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)) } catch { /* storage unavailable */ } }
 
   // ───────── helpers ─────────
@@ -361,6 +449,7 @@
     ['rooms', 'Rooms', '<path d="M3 18v-6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v6M3 15h18M6 9V6"/>'],
     ['students', 'Students', '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6"/>'],
     ['rent', 'Rent', '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/>'],
+    ['plan', 'Plan', '<path d="M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>'],
   ]
   let tab = 'overview'
   $('tabs').innerHTML = TABS.map(([id, label]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="false">${label}</button>`).join('')
@@ -443,6 +532,87 @@
         .sort((a, b) => !!paidFor(a.id) - !!paidFor(b.id))
       $('rentList').innerHTML = list.length ? list.map((s) => rentRow(s)).join('') : '<div class="empty">Nothing here.</div>'
     }
+
+    if (tab === 'overview') renderBanner()
+    if (tab === 'plan') renderPlan()
+  }
+
+  // ───────── plan & billing ─────────
+  // Free month from plan.start; afterwards one bill per 30 days, due within BILLING.dueDays.
+  function planState() {
+    const p = db.plan, t = today()
+    const trialEnd = addDays(p.start, BILLING.trialDays)
+    const left = daysBetween(t, trialEnd)
+    if (left > 0) return { trial: true, left, trialEnd }
+    // create any bills that have come due since the free month ended
+    let from = p.bills.length ? addDays(p.bills[p.bills.length - 1].from, 30) : trialEnd
+    while (daysBetween(from, t) >= 0) {
+      p.bills.push({ no: p.nextBill++, from, to: addDays(from, 29), amount: BILLING.fee, issued: from, due: addDays(from, BILLING.dueDays), status: 'due' })
+      from = addDays(from, 30)
+    }
+    save()
+    const open_ = p.bills.find((b) => b.status !== 'paid')
+    return { trial: false, trialEnd, bill: open_, last: p.bills[p.bills.length - 1] }
+  }
+  const amountText = (b) => (b.amount ? rs(b.amount) : 'Fee as agreed')
+  const period = (b) => `${fmtDate(b.from)} – ${fmtDate(b.to)}`
+
+  function renderBanner() {
+    const s = planState(), el = $('planBanner')
+    if (s.trial) el.innerHTML = `<div class="banner trial"><span><b>Free month:</b> ${s.left} day${s.left > 1 ? 's' : ''} left. Monthly plan starts ${fmtDate(s.trialEnd)}.</span><button class="btn p sm" type="button" data-go="plan">See plan</button></div>`
+    else if (s.bill?.status === 'due') el.innerHTML = `<div class="banner due"><span><b>Monthly bill #${s.bill.no}:</b> ${amountText(s.bill)}, due by ${fmtDate(s.bill.due)}.</span><button class="btn p sm" type="button" data-go="plan">Pay now</button></div>`
+    else if (s.bill?.status === 'review') el.innerHTML = `<div class="banner review"><span><b>Payment sent.</b> Waiting for confirmation of bill #${s.bill.no}.</span><button class="btn o sm" type="button" data-go="plan">View</button></div>`
+    else el.innerHTML = ''
+  }
+
+  let payMethod = 'JazzCash'
+  function renderPlan() {
+    const s = planState()
+    $('stepFee').textContent = `${feeText()}, starting the day after your free month ends.`
+    if (s.trial) {
+      const used = BILLING.trialDays - s.left
+      $('planStatus').innerHTML = `<span class="pill ok">Free month</span>
+        <div class="big">${s.left} day${s.left > 1 ? 's' : ''} left</div>
+        <div class="muted">Free until ${fmtDate(addDays(s.trialEnd, -1))}</div>
+        <div class="bar"><i style="width:${Math.round((used / BILLING.trialDays) * 100)}%"></i></div>
+        <small class="muted">After that: <b>${feeText()}</b>. First bill on ${fmtDate(s.trialEnd)}, payable within ${BILLING.dueDays} days.</small>`
+    } else if (s.bill) {
+      const due = s.bill.status === 'due'
+      $('planStatus').innerHTML = `<span class="pill ${due ? 'bad' : 'wait'}">${due ? 'Payment due' : 'Waiting for confirmation'}</span>
+        <div class="big">${amountText(s.bill)}</div>
+        <div class="muted">Bill #${s.bill.no} · ${period(s.bill)}</div>
+        <p style="margin:12px 0 0">${due ? `Please pay by <b>${fmtDate(s.bill.due)}</b> using one of the options below, then tap <b>I have paid</b>.`
+          : `You sent ${esc(s.bill.method)} payment (TID ${esc(s.bill.tid)}) on ${fmtDate(s.bill.sent)}. It will be confirmed shortly.`}</p>
+        ${due ? '' : `<button class="btn o sm" type="button" id="btnConfirm" style="margin-top:12px">Demo: confirm payment (as ${esc(BILLING.payTo)})</button>`}`
+    } else {
+      $('planStatus').innerHTML = `<span class="pill ok">Active</span><div class="big">All paid</div>
+        <div class="muted">Last bill #${s.last.no} paid. Next bill on ${fmtDate(addDays(s.last.from, 30))}.</div>`
+    }
+    $('btnIPaid').disabled = !(s.bill && s.bill.status === 'due')
+    $('btnIPaid').title = $('btnIPaid').disabled ? (s.trial ? 'Nothing to pay during the free month' : 'No bill to pay right now') : ''
+
+    $('payToTitle').textContent = `Pay to: ${BILLING.payTo}`
+    $('ptabs').innerHTML = Object.keys(BILLING.accounts).map((m) => `<button type="button" data-pm="${m}" aria-pressed="${m === payMethod}">${m}</button>`).join('')
+    const a = BILLING.accounts[payMethod]
+    $('acct').innerHTML = `<div><small>${esc(a.label)}</small><b>${esc(a.value)}</b><small>Account title: ${esc(BILLING.payTo)}</small></div>
+      <button class="btn o sm" type="button" data-copy="${esc(a.value)}">Copy</button>`
+
+    const rows = [`<div class="item"><div class="av">✓</div><div class="info"><b>Free month</b><small>${fmtDate(db.plan.start)} – ${fmtDate(addDays(s.trialEnd, -1))}</small></div><span class="pill ok">Free · Rs 0</span></div>`]
+    ;[...db.plan.bills].reverse().forEach((b) => rows.unshift(`<div class="item"><div class="av">#</div>
+      <div class="info"><b>Bill #${b.no} · ${amountText(b)}</b><small>${period(b)} · due ${fmtDate(b.due)}</small></div>
+      <span class="pill ${b.status === 'paid' ? 'ok' : b.status === 'review' ? 'wait' : 'bad'}">${b.status === 'paid' ? 'Paid · ' + esc(b.method) : b.status === 'review' ? 'Waiting' : 'Due'}</span>
+      ${b.status === 'paid' ? `<div class="acts"><button class="btn o sm" type="button" data-bill="${b.no}">Receipt</button></div>` : ''}</div>`))
+    $('bills').innerHTML = rows.join('')
+  }
+
+  function billReceipt(no) {
+    const b = db.plan.bills.find((x) => x.no === no)
+    $('infoBody').innerHTML = `<div class="receipt"><div class="rh"><div><b>${esc(BILLING.payTo)}</b><br><small class="muted">Hostel Website + Manager</small></div>
+      <div style="text-align:right"><b>Receipt #${b.no}</b><br><small class="muted">${fmtDate(b.paid)}</small></div></div>
+      <dl><dt>Hostel</dt><dd>${HOSTEL}</dd><dt>Period</dt><dd>${period(b)}</dd><dt>Paid by</dt><dd>${esc(b.method)}</dd><dt>TID</dt><dd>${esc(b.tid)}</dd><dt>Amount</dt><dd style="font-size:18px">${amountText(b)}</dd></dl>
+      <div class="paid">✓ PAID</div></div>
+      <div class="dact" style="margin-top:14px"><button class="btn o" type="button" data-close>Close</button></div>`
+    open('dInfo')
   }
 
   // ───────── dialogs & actions ─────────
@@ -457,8 +627,41 @@
     if (t.dataset.receipt) return openReceipt(paidFor(t.dataset.receipt))
     if (t.dataset.who) return openInfo(t.dataset.who)
     if (t.dataset.free) return openAdd(t.dataset.free)
-    if (t.hasAttribute('data-remind')) toast('Opening WhatsApp with the reminder message…')
+    if (t.hasAttribute('data-remind')) return toast('Opening WhatsApp with the reminder message…')
+    if (t.dataset.pm) { payMethod = t.dataset.pm; return renderPlan() }
+    if (t.dataset.bill) return billReceipt(+t.dataset.bill)
+    if (t.dataset.copy) {
+      navigator.clipboard?.writeText(t.dataset.copy).then(() => toast('Copied: ' + t.dataset.copy), () => toast('Copy not allowed here, please note it down.'))
+      return
+    }
+    if (t.id === 'btnConfirm') {
+      const b = db.plan.bills.find((x) => x.status === 'review')
+      if (b) { b.status = 'paid'; b.paid = today(); save(); renderPlan(); toast('Payment confirmed. Receipt ready.'); billReceipt(b.no) }
+    }
   })
+
+  // "I have paid": owner reports a payment for the open bill
+  $('btnIPaid').onclick = () => {
+    const b = db.plan.bills.find((x) => x.status === 'due')
+    if (!b) return
+    $('fSub').reset(); $('subErr').textContent = ''
+    $('fSub').querySelector(`input[value="${payMethod === 'Bank' ? 'Bank transfer' : payMethod}"]`).checked = true
+    $('subInfo').textContent = `Bill #${b.no} · ${amountText(b)} · ${period(b)}`
+    open('dSub'); $('tid').focus()
+  }
+  $('fSub').addEventListener('submit', (e) => {
+    e.preventDefault()
+    const tid = $('tid').value.trim()
+    if (tid.length < 6) return ($('subErr').textContent = 'Please enter the transaction ID from your payment SMS.')
+    const b = db.plan.bills.find((x) => x.status === 'due')
+    Object.assign(b, { status: 'review', method: new FormData(e.target).get('pm'), tid, sent: today(), shot: $('shot').files[0]?.name || '' })
+    save(); $('dSub').close(); renderPlan()
+    toast('Sent! You will get a receipt once it is confirmed.')
+  })
+
+  // demo controls for showing owners both states
+  $('btnEndTrial').onclick = () => { db.plan = { start: addDays(today(), -BILLING.trialDays), bills: [], nextBill: 501 }; save(); renderPlan(); toast('Free month ended. First bill created.') }
+  $('btnBackTrial').onclick = () => { db.plan = freshPlan(); save(); renderPlan(); toast('Back to the free month.') }
 
   // add student
   function openAdd(pre) {
